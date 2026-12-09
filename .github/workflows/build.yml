@@ -1,0 +1,96 @@
+# Builds the finished, ready-to-install packages on GitHub's own machines:
+#   - Lumetra-Meter-Suite-Mac      (VST3 + AU + app, universal: Apple Silicon and Intel)
+#   - Lumetra-Meter-Suite-Windows  (VST3 + app + installer)
+# Run it from the "Actions" tab -> "Build plug-ins" -> "Run workflow".
+# The finished packages appear under "Artifacts" at the bottom of the run's page.
+name: Build plug-ins
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  mac:
+    name: Mac package
+    runs-on: macos-14
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -G Xcode -DLUMETRA_BUILD_AAX=OFF
+
+      - name: Build (universal binary)
+        run: cmake --build build --config Release --parallel 4 -- -quiet
+
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package
+        run: |
+          set -e
+          ART="build/LumetraMeterSuite_artefacts/Release"
+          OUT="pkg/Lumetra Meter Suite (Mac)"
+          mkdir -p "$OUT"
+          cp -R "$ART/VST3/Lumetra Meter Suite.vst3" "$OUT/"
+          cp -R "$ART/AU/Lumetra Meter Suite.component" "$OUT/"
+          cp -R "$ART/Standalone/Lumetra Meter Suite.app" "$OUT/"
+          cp Distribution/macOS/* "$OUT/"
+          cp docs/screenshot-1080p.png "$OUT/Screenshot.png"
+          chmod +x "$OUT/Install Lumetra Meter Suite.command" "$OUT/Uninstall Lumetra Meter Suite.command"
+          # Ad-hoc signature for the whole bundles (required on Apple Silicon; no Apple account needed)
+          for b in "$OUT/Lumetra Meter Suite.vst3" "$OUT/Lumetra Meter Suite.component" "$OUT/Lumetra Meter Suite.app"; do
+            codesign --force --deep --sign - "$b"
+          done
+          # ditto keeps the Mac bundle structure and permissions intact
+          ditto -c -k --keepParent "$OUT" "Lumetra-Meter-Suite-Mac.zip"
+
+      - name: Validate the Audio Unit (auval)
+        continue-on-error: true
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "build/LumetraMeterSuite_artefacts/Release/AU/Lumetra Meter Suite.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aufx Lms1 Lmta
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumetra-Meter-Suite-Mac
+          path: Lumetra-Meter-Suite-Mac.zip
+          compression-level: 0
+
+  windows:
+    name: Windows package
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -A x64 -DLUMETRA_BUILD_AAX=OFF
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $art = "build/LumetraMeterSuite_artefacts/Release"
+          $out = "pkg/Lumetra Meter Suite (Windows)"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          Copy-Item -Recurse "$art/VST3/Lumetra Meter Suite.vst3" $out
+          Copy-Item "$art/Standalone/Lumetra Meter Suite.exe" $out
+          Copy-Item "Distribution/Windows/*" $out
+          Copy-Item "docs/screenshot-1080p.png" "$out/Screenshot.png"
+          Compress-Archive -Path $out -DestinationPath "Lumetra-Meter-Suite-Windows.zip" -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumetra-Meter-Suite-Windows
+          path: Lumetra-Meter-Suite-Windows.zip
+          compression-level: 0
+        
