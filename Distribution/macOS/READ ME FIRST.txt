@@ -1,0 +1,60 @@
+LUMETRA METER SUITE  -  Mac install guide
+=========================================
+
+A broadcast / mastering metering plug-in (loudness LUFS, true peak, peak/RMS,
+VU, goniometer, correlation and balance, stereo history, RTA, FFT, spectrogram,
+and a Stereo / Mono / L / R monitor section).
+
+Works on macOS 10.15 or newer, Apple Silicon and Intel.
+Formats: AU (Logic, GarageBand, ...), VST3 (REAPER, Ableton, Cubase, Studio One, ...)
+and a standalone app. Not Pro Tools (that needs a separately signed AAX version).
+
+
+INSTALL
+-------
+1. Unzip the package (double-click the zip).
+2. Double-click "Install Lumetra Meter Suite.command".
+   macOS will probably refuse at first because the file isn't from an identified
+   developer. To allow it:
+     - macOS 15 or newer: click "Done", open System Settings > Privacy & Security,
+       scroll down and click "Open Anyway" next to the installer's name, then confirm.
+     - macOS 14 or older: right-click (Control-click) the installer > Open > Open.
+3. A Terminal window opens and asks for your Mac password (it won't show as you
+   type). Press Return. It copies the plug-ins and the app into place.
+4. Restart the DAW and rescan plug-ins.
+   Logic: Logic Pro > Settings > Plug-in Manager > "Reset & Rescan Selection".
+
+Manual install instead (Terminal, from inside the unzipped folder):
+  sudo cp -R "Lumetra Meter Suite.vst3" /Library/Audio/Plug-Ins/VST3/
+  sudo cp -R "Lumetra Meter Suite.component" /Library/Audio/Plug-Ins/Components/
+  sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/Lumetra Meter Suite.vst3" "/Library/Audio/Plug-Ins/Components/Lumetra Meter Suite.component"
+
+
+FIRST USE
+---------
+Insert "Lumetra Meter Suite" (manufacturer "Lumetra Audio") on the master bus as
+the LAST effect and press play. In Logic: Audio FX slot > Audio Units > Lumetra Audio.
+- Reset (circular arrow, top): clears integrated loudness / maxima.
+- Gear icon (bottom right): all settings and "Reset Layout".
+- TV button (top): extra-large numbers.
+Settings and layout are saved in the project.
+
+
+MONITOR BUTTONS (STEREO / MONO / L / R)
+---------------------------------------
+Listening only. Amber = not hearing normal stereo. Meters always measure the real
+mix; offline bounces always stay stereo; REAL-TIME bounces include what you hear,
+so switch back to STEREO first. Projects always reopen in STEREO.
+
+
+UNINSTALL
+---------
+Double-click "Uninstall Lumetra Meter Suite.command" (allow it the same way as the installer).
+
+
+TROUBLESHOOTING
+---------------
+- "Lumetra Meter Suite is damaged / can't be opened": run the manual "xattr"
+  command above (it removes the download quarantine).
+- Not showing in Logic: Plug-in Manager > Reset & Rescan Selection.
+- Not showing in other DAWs: clear the plug-in cache / rescan VST3.

@@ -1,0 +1,98 @@
+LUMETRA METER SUITE  -  Windows install guide
+=============================================
+
+A broadcast / mastering metering plug-in: loudness (LUFS, EBU R128 / ATSC),
+true peak, peak/RMS bars, VU meters, goniometer with correlation and L/R balance,
+stereo history, 1/3-octave RTA, FFT spectrum and spectrogram, plus a monitor
+section (Stereo / Mono / L / R) for mono-compatibility checks.
+
+It is a pass-through meter with zero latency: it does not change the audio,
+except while MONO / L / R monitoring is switched on (see "Monitor buttons").
+
+
+REQUIREMENTS
+------------
+- Windows 10 or 11, 64-bit
+- A DAW that loads VST3 plug-ins: REAPER, Ableton Live, Cubase/Nuendo,
+  Studio One, FL Studio, Bitwig, etc.
+  (NOT Pro Tools - Pro Tools needs a separately signed AAX version.)
+- A graphics card/driver with OpenGL support (any normal PC from the last decade)
+- Administrator rights to install
+
+
+INSTALL (each computer)
+-----------------------
+1. Unzip the whole package to any folder (e.g. the Desktop).
+2. Double-click  "Install Lumetra Meter Suite.bat"
+   and click "Yes" when Windows asks for administrator permission.
+   If Windows shows "Windows protected your PC", click "More info" ->
+   "Run anyway". The files are unsigned student software, not harmful.
+3. That's it. It installs:
+     C:\Program Files\Common Files\VST3\Lumetra Meter Suite.vst3   (plug-in)
+     C:\Program Files\Lumetra Meter Suite\Lumetra Meter Suite.exe  (standalone app)
+   and a "Lumetra Meter Suite" entry in the Start menu.
+
+Manual install instead: copy the folder "Lumetra Meter Suite.vst3" into
+C:\Program Files\Common Files\VST3\   (copy the whole folder, not its contents).
+
+
+FIRST USE IN A DAW
+------------------
+1. Rescan plug-ins. In REAPER: Options > Preferences > Plug-ins > VST > Re-scan.
+2. Insert "Lumetra Meter Suite" on the MASTER bus, as the LAST effect.
+3. Press play.
+
+Useful controls:
+- Reset (circular-arrow button, top): clears integrated loudness / LRA / maxima.
+  Press it at the start of a song, then play it through for an Integrated reading.
+- Loudness target (Loudness panel): -23 EBU, -24 ATSC, -14 streaming, -16, custom.
+- DAW Sync (Loudness History panel): measure only while the DAW is playing.
+- Panels can be resized (drag the dividers) and collapsed (arrow in each header).
+- Gear icon (bottom right): all settings, and "Reset Layout".
+- TV button (top): extra-large numbers for reading from across the room.
+
+All settings and the layout are saved inside the DAW project.
+
+
+MONITOR BUTTONS (STEREO / MONO / L / R)
+---------------------------------------
+For listening only: MONO sums left+right, L / R play one side on both speakers.
+The button lights amber whenever you are NOT in Stereo.
+- The meters always measure the real stereo mix.
+- Offline renders/bounces always come out in stereo.
+- REAL-TIME renders include what you hear - switch back to STEREO first.
+- Projects always reopen in STEREO.
+
+
+STANDALONE APP (no DAW needed)
+------------------------------
+Start menu > Lumetra Meter Suite. Choose the input under File > Audio Settings
+(an interface input, or a loopback input to meter what the computer plays).
+Output is muted by default to avoid feedback (File > Monitor Input to hear it).
+View > Fullscreen on Display puts it fullscreen on any screen (e.g. a TV);
+Esc leaves fullscreen.
+
+
+WHAT'S IN THIS FOLDER
+---------------------
+- Install Lumetra Meter Suite.bat    installs the plug-in and the app (run this)
+- Uninstall Lumetra Meter Suite.bat  removes them again
+- Lumetra Meter Suite.vst3           the plug-in (installed by the installer)
+- Lumetra Meter Suite.exe            the standalone app (installed by the installer)
+- Screenshot.png                     what it looks like
+- Source Code\                       the complete source code; its README explains
+                                     how to build it (also for macOS / Logic)
+
+
+UNINSTALL
+---------
+Double-click "Uninstall Lumetra Meter Suite.bat" and approve the admin prompt.
+
+
+TROUBLESHOOTING
+---------------
+- Plug-in not listed: check the folder
+  C:\Program Files\Common Files\VST3\Lumetra Meter Suite.vst3 exists, then
+  clear the plug-in cache and rescan in the DAW.
+- Window opens but stays black / spectrogram empty: update the graphics driver.
+- Meters don't move: make sure audio is playing through the track it's on.
